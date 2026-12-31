@@ -210,6 +210,19 @@ def test_get_rejects_clean_ticker_collisions(monkeypatch, tickers, existing):
         pd.testing.assert_frame_equal(existing, original)
 
 
+def test_get_preserves_distinct_tickers_with_leading_spaces():
+    index = pd.date_range("2024-01-01", periods=2)
+    prices = {"  SBIN.NS": [100.0, 101.0], "  INFY.NS": [200.0, 203.0]}
+
+    def provider(ticker, field):
+        return pd.Series(prices[ticker], index=index)
+
+    result = ffn.get(list(prices), provider=provider)
+
+    expected = pd.DataFrame({"sbinns": [100.0, 101.0], "infyns": [200.0, 203.0]}, index=index)
+    pd.testing.assert_frame_equal(result, expected)
+
+
 def test_get_clean_ticker_collision_controls(monkeypatch):
     index = pd.date_range("2024-01-01", periods=2)
     prices = {"A-B": [1.0, 2.0], "AB": [10.0, 20.0], "C_D": [100.0, 200.0]}

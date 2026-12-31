@@ -97,19 +97,18 @@ def parse_arg(arg: str | list[str] | tuple[str]):
 
 def clean_ticker(ticker: str) -> str:
     """
-    Cleans a ticker for easier use throughout MoneyTree
-
-    Splits by space and only keeps first bit. Also removes
-    any characters that are not letters. Returns as lowercase.
+    Keep the first whitespace-delimited word, remove non-alphanumeric
+    characters and return it in lowercase.
 
     >>> clean_ticker('^VIX')
     'vix'
     >>> clean_ticker('SPX Index')
     'spx'
     """
-    pattern = re.compile("[\\W_]+")
-    res = pattern.sub("", ticker.split(" ")[0])
-    return res.lower()
+    parts = ticker.split(maxsplit=1)
+    if not parts:
+        return ""
+    return re.sub(r"[\W_]+", "", parts[0]).lower()
 
 
 def clean_tickers(tickers: Sequence[str]) -> list[str]:

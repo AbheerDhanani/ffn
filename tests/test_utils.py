@@ -311,6 +311,11 @@ def test_clean_ticker():
     assert actual == 'c'
 
 
+@pytest.mark.parametrize("ticker, expected", [("  ^VIX Index", "vix"), ("SPX\tIndex", "spx"), ("  ", ""), ("", "")])
+def test_clean_ticker_whitespace(ticker, expected):
+    assert utils.clean_ticker(ticker) == expected
+
+
 def test_fmtp():
     actual = utils.fmtp(0.2364)
     assert actual == '23.64%'
